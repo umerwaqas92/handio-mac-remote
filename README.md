@@ -2,7 +2,7 @@
 
 **Control your Mac from your phone.** Handio is a free, open source Mac remote that turns an Android phone or iPhone into a wireless trackpad, keyboard and live screen for your Mac.
 
-[**Download for Android (APK)**](https://github.com/umerwaqas92/handio-mac-remote/releases/latest) · [Set up](#set-up-once) · [iPhone](#iphone-or-away-from-home) · [Questions](#questions)
+[**Website**](https://umerwaqas92.github.io/handio-mac-remote/) · [**Download for Android (APK)**](https://github.com/umerwaqas92/handio-mac-remote/releases/latest) · [Set up](#set-up-once) · [iPhone](#iphone-or-away-from-home) · [Questions](#questions)
 
 <p align="center">
 <img src="docs/android-trackpad.png" width="240" alt="Android phone used as a Mac trackpad and keyboard, showing the live Mac screen">
