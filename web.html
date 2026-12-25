@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Handio: Mac Remote &amp; Trackpad</title>
+<meta name="apple-mobile-web-app-title" content="Handio">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0b151f">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b151f;color:#eef6fb;font:16px -apple-system,system-ui,sans-serif;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{flex:1;min-width:0;height:46px;border:0;border-radius:12px;background:#223446;color:inherit;font:15px -apple-system,system-ui,sans-serif;padding:0 4px;touch-action:manipulation}
+button:active{filter:brightness(1.3)} button.main{background:#0f8a72}
+.row{display:flex;gap:6px}
+#state{flex:1;align-self:center;color:#19b394}#state.bad{color:#ffc56b}
+#notice{background:#33291a;color:#ffc56b;border-radius:12px;padding:10px 14px;font-size:14px}
+#screen{position:relative;flex:2.3;min-height:90px;margin:0 -12px;overflow:hidden;touch-action:none}
+#screen img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
+#zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}#zoom button{flex:0 0 46px;height:44px;font-size:22px;background:#223446cc}
+#pad{flex:1;min-height:60px;background:#152433;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;color:#9bb6c7;font-size:14px;line-height:1.5;touch-action:none}
+input{flex:3;min-width:0;height:46px;border:0;border-radius:12px;background:#152433;color:inherit;font-size:16px;padding:0 14px}
+[hidden]{display:none!important}
+body.typing .keys{display:none}
+@media(orientation:landscape) and (max-height:500px){body.viewing{padding:0}body.viewing>*{display:none!important}body.viewing>#screen{display:block!important;margin:0}}
+</style></head><body>
+<div class="row"><span id="state" role="status">Connecting…</span><button id="view" class="main" style="flex:0 0 120px">Show screen</button></div>
+<div id="notice" hidden></div>
+<div id="screen" hidden><img id="img" alt="Mac screen" draggable="false"><div id="zoom"><button aria-label="Zoom out">−</button><button aria-label="Zoom in">+</button></div></div>
+<div id="pad">Slide to move &nbsp;•&nbsp; Tap to click<br>Two fingers: slide to scroll, tap to right-click</div>
+<div class="row keys"><button data-k="click">Click</button><button id="drag">Drag</button><button data-k="menu">Right-click</button></div>
+<div class="row keys"><button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="space">Space</button><button data-k="back">Delete</button><button data-k="enter">Return</button></div>
+<div class="row keys"><button data-k="left" aria-label="Left">←</button><button data-k="up_arrow" aria-label="Up">↑</button><button data-k="down_arrow" aria-label="Down">↓</button><button data-k="right" aria-label="Right">→</button></div>
+<div class="row keys"><button data-k="copy">Copy</button><button data-k="paste">Paste</button><button data-k="undo">Undo</button><button data-k="all">Select all</button></div>
+<form class="row" id="form"><input id="text" maxlength="512" placeholder="Type here, then Send" autocomplete="off" autocapitalize="off" enterkeyhint="send"><button class="main">Send</button></form>
+<script>
+const $=id=>document.getElementById(id);
+// The code sits after # in the link, which browsers never send to any server.
+let code=location.hash.slice(1),stopped=false;
+try{if(code)localStorage.palm=code;else code=localStorage.palm||''}catch(e){}
+if(location.hash)history.replaceState(null,'',location.pathname);
+
+function state(text,bad){$('state').textContent=text;$('state').className=bad?'bad':''}
+function notice(text){$('notice').hidden=!text;$('notice').textContent=text||''}
+function refused(){stopped=true;viewing=false;state('Not connected',true);notice('This link has expired. On your Mac, click the hand icon, then Open Handio, and scan the code under iPhone or remote.')}
+function call(path,options={}){
+  const stop=new AbortController,timer=setTimeout(()=>stop.abort(),15000);
+  return fetch(path,{...options,cache:'no-store',signal:stop.signal,headers:{'X-Palm':code}}).finally(()=>clearTimeout(timer));
+}
+
+// One request at a time keeps everything in order. Moves made meanwhile are added together.
+let queue=[],sending=false,last=0,first=true;
+function push(K,X=0,Y=0,T=''){
+  if(stopped)return;
+  const end=queue[queue.length-1];
+  if((K==='move'||K==='scroll')&&end&&end.K===K){end.X+=X;end.Y+=Y}else queue.push({K,X,Y,T});
+  flush();
+}
+async function flush(){
+  if(sending||stopped||document.hidden)return;
+  sending=true;const batch=queue;queue=[];last=Date.now();
+  try{
+    const r=await call('event',{method:'POST',body:JSON.stringify(batch)});
+    if(r.status===401)return refused();
+    if(!r.ok)throw 0;
+    const s=await r.json();state('●  Connected');if(first){first=false;show(true)}
+    notice(s.allowed?'':'Your Mac is blocking control. In the Handio window on your Mac, click Allow… and turn Handio on.');
+  }catch(e){
+    // Never replay old clicks after a gap.
+    queue=[];state('Reconnecting…',true);await new Promise(r=>setTimeout(r,1500));
+  }finally{sending=false}
+  if(queue.length)flush();
+}
+setInterval(()=>{if(Date.now()-last>3000)flush()},1000);
+
+let viewing=false,watching=false;
+async function watch(){
+  if(watching)return;watching=true;
+  while(viewing&&!stopped){
+    if(document.hidden){await new Promise(r=>setTimeout(r,500));continue}
+    try{
+      const r=await call('frame?w='+Math.round(Math.max(innerWidth,innerHeight)*Math.min(devicePixelRatio,2)*(chosen?2:1)));
+      if(r.status===401){refused();break}
+      if(r.status===204){show(false);notice('On your Mac, open the Handio window, allow the screen, then restart Handio.');break}
+      if(!r.ok)throw 0;
+      const at=(r.headers.get('X-Cursor')||'-1,-1').split(',').map(Number),next=new Image;
+      next.src=URL.createObjectURL(await r.blob());await next.decode();
+      if(viewing)picture(next,at);else URL.revokeObjectURL(next.src);
+      await new Promise(r=>setTimeout(r,40));
+    }catch(e){await new Promise(r=>setTimeout(r,1500))}
+  }
+  watching=false;
+}
+function show(on){viewing=on;$('screen').hidden=!on;$('view').textContent=on?'Hide screen':'Show screen';document.body.classList.toggle('viewing',on);if(on)watch();else picture(null,[-1,-1])}
+$('view').onclick=()=>show(!viewing);
+
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>push(b.dataset.k));
+let held=false;
+$('drag').onclick=()=>{held=!held;push(held?'down':'up');$('drag').textContent=held?'Let go':'Drag';$('drag').style.color=held?'#ffc56b':''};
+$('form').onsubmit=e=>{e.preventDefault();const t=$('text');t.value?push('text',0,0,t.value):push('enter');t.value=''};
+$('text').onfocus=()=>document.body.classList.add('typing');$('text').onblur=()=>document.body.classList.remove('typing');
+// Keep everything above the iPhone keyboard.
+if(window.visualViewport){const fit=()=>{document.body.style.height=visualViewport.height+'px';document.body.style.bottom='auto';scrollTo(0,0)};visualViewport.addEventListener('resize',fit);fit()}
+
+let restX=0,restY=0;
+function slide(dx,dy,scroll,reset){
+  if(reset){restX=restY=0;return}
+  const speed=scroll?2.5:1.2+Math.min(2.6,Math.hypot(dx,dy)*.18);
+  restX+=dx*speed;restY+=dy*speed;const x=Math.trunc(restX),y=Math.trunc(restY);restX-=x;restY-=y;
+  if(x||y)push(scroll?'scroll':'move',x,y);
+}
+function touchpad(el){
+  const on=new Map;let scroll,travel;
+  el.onpointerdown=e=>{
+    e.preventDefault();$('text').blur();el.setPointerCapture(e.pointerId);
+    if(!on.size){scroll=false;travel=0;slide(0,0,false,true)}else scroll=true;
+    on.set(e.pointerId,[e.clientX,e.clientY]);
+  };
+  el.onpointermove=e=>{
+    const p=on.get(e.pointerId);if(!p)return;
+    const dx=e.clientX-p[0],dy=e.clientY-p[1],step=Math.hypot(dx,dy);on.set(e.pointerId,[e.clientX,e.clientY]);
+    if(scroll&&(on.size<2||e.pointerId!==on.keys().next().value))return;
+    travel+=step;if(travel>=6)slide(dx,dy,scroll);
+  };
+  el.onpointerup=e=>{
+    if(!on.delete(e.pointerId)||on.size||travel>=6||held)return;
+    if(scroll)return push('menu');
+    push('click');
+  };
+  el.onpointercancel=e=>on.delete(e.pointerId);
+}
+touchpad($('pad'));
+
+// The Mac picture. Upright it fills the space and crops the sides; sideways it shows everything.
+// Sizes are relative to a picture 1000 wide, so a sharper picture does not move the view.
+let img=null,tall=0,size=1,left=0,top_=0,chosen=false,seen=[-1,-1],wasWide;
+const box=$('screen'),W=()=>box.clientWidth,H=()=>box.clientHeight,whole=()=>Math.min(W()/1000,H()/tall);
+function hold(at,pic,room){return pic<=room?(room-pic)/2:Math.max(room-pic,Math.min(0,at))}
+function keep(){
+  if(!img||!W()||!H())return;size=Math.max(whole(),size);left=hold(left,1000*size,W());top_=hold(top_,tall*size,H());
+  img.style.transform=`translate(${left}px,${top_}px) scale(${size*1000/img.naturalWidth})`;
+}
+function start(){chosen=false;if(!img||!W()||!H())return;size=W()>H()*1.5?whole():Math.max(W()/1000,H()/tall);left=(W()-1000*size)/2;top_=(H()-tall*size)/2;keep()}
+function zoom(by,x=W()/2,y=H()/2){if(!img)return;const next=Math.max(whole(),Math.min(whole()*6,size*by));left=x-(x-left)*next/size;top_=y-(y-top_)*next/size;size=next;chosen=true;keep()}
+function picture(next,at){
+  const old=$('img'),el=next||new Image;el.id='img';el.alt='Mac screen';el.draggable=false;
+  const h=next?1000*next.naturalHeight/next.naturalWidth:0,fresh=!img||Math.abs(h-tall)>1;
+  img=next;tall=h;if(fresh)start();else keep();
+  old.replaceWith(el);if(old.src)URL.revokeObjectURL(old.src);
+  // Follow the pointer when it moves out of view.
+  if(img&&at[0]>=0&&seen[0]>=0&&(at[0]!==seen[0]||at[1]!==seen[1])){
+    const edge=Math.min(W(),H())*.15,x=left+at[0]*size,y=top_+at[1]*tall*size/1000;
+    left+=Math.max(0,edge-x)-Math.max(0,x-W()+edge);top_+=Math.max(0,edge-y)-Math.max(0,y-H()+edge);keep();
+  }
+  seen=at;
+}
+new ResizeObserver(()=>{const wide=W()>H()*1.5;if(chosen&&wide===wasWide)keep();else start();wasWide=wide}).observe(box);
+const [out,in_]=$('zoom').children;out.onclick=()=>zoom(1/1.5);in_.onclick=()=>zoom(1.5);
+
+// Tap clicks that spot, drag looks around, pinch zooms, two fingers scroll.
+{
+  const on=new Map;let fingers,mode,travel,x,y,span,startSpan;
+  const read=()=>{const p=[...on.values()],n=p.length||1;return[p.reduce((a,q)=>a+q[0],0)/n,p.reduce((a,q)=>a+q[1],0)/n,p.length>1?Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]):0]};
+  const at=e=>{const r=box.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  box.onpointerdown=e=>{
+    if(e.target.closest('#zoom'))return;
+    e.preventDefault();$('text').blur();box.setPointerCapture(e.pointerId);on.set(e.pointerId,at(e));
+    if(on.size===1){travel=0;fingers=1;slide(0,0,false,true)}else fingers=2;
+    mode=0;[x,y,span]=read();startSpan=span;
+  };
+  box.onpointermove=e=>{
+    if(!on.has(e.pointerId))return;on.set(e.pointerId,at(e));
+    const [u,w,wide]=read(),dx=u-x,dy=w-y;travel+=Math.hypot(dx,dy);
+    if(on.size>1){
+      if(!mode&&Math.abs(wide-startSpan)>14){mode=1;span=wide}
+      if(mode===1){zoom(wide/Math.max(1,span),u,w);left+=dx;top_+=dy;keep()}
+      else if(travel>=6){slide(dx,dy,true);if(travel>20)mode=2}
+    }else if(fingers===1&&travel>=6){
+      if(!held&&img&&(1000*size>W()+1||tall*size>H()+1)){left+=dx;top_+=dy;keep()}else slide(dx,dy,false);
+    }
+    x=u;y=w;span=wide;
+  };
+  box.onpointerup=e=>{
+    const p=on.get(e.pointerId);if(!on.delete(e.pointerId))return;
+    if(on.size){[x,y,span]=read();return}
+    if(travel>=6||mode||held||!img)return;
+    if(fingers>1)return push('menu');
+    const px=(p[0]-left)/(1000*size),py=(p[1]-top_)/(tall*size);
+    if(px>=0&&px<1&&py>=0&&py<1)push('tap',Math.floor(px*10000),Math.floor(py*10000));
+  };
+  box.onpointercancel=e=>on.delete(e.pointerId);
+}
+if(code)flush();else refused();
+</script></body></html>

@@ -1,0 +1,31 @@
+{
+ "fill": {
+  "linear-gradient": [
+   "srgb:0.098,0.702,0.580,1.0",
+   "srgb:0.043,0.431,0.541,1.0"
+  ]
+ },
+ "groups": [
+  {
+   "layers": [
+    {
+     "image-name": "hand.svg",
+     "name": "hand"
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.3
+   },
+   "translucency": {
+    "enabled": false,
+    "value": 0.5
+   }
+  }
+ ],
+ "supported-platforms": {
+  "squares": [
+   "macOS"
+  ]
+ }
+}
