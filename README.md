@@ -2,7 +2,7 @@
 
 **Control your Mac from your phone.** Handio is a free, open source Mac remote that turns an Android phone or iPhone into a wireless trackpad, keyboard and live screen for your Mac.
 
-[**Website**](https://umerwaqas92.github.io/handio-mac-remote/) · [**Download for Android (APK)**](https://github.com/umerwaqas92/handio-mac-remote/releases/latest) · [Set up](#set-up-once) · [iPhone](#iphone-or-away-from-home) · [Questions](#questions)
+[**Website**](https://umerwaqas92.github.io/handio-mac-remote/) · [**Download for Mac**](https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.dmg) · [**Download for Android**](https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk) · [Set up](#set-up-once) · [iPhone](#iphone-or-away-from-home) · [Questions](#questions)
 
 <p align="center">
 <img src="docs/android-trackpad.png" width="240" alt="Android phone used as a Mac trackpad and keyboard, showing the live Mac screen">
@@ -25,24 +25,25 @@ You need a Mac with macOS 14 or newer. The Android app needs Android 10 or newer
 
 ## Set up (once)
 
-**On the Mac**
+**1. On your Mac**
+1. [Download Handio for Mac](https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.dmg) and open it.
+2. Drag **Handio** onto **Applications**, then open it from your Applications folder.
+3. The first time, macOS says it could not check Handio. Click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. [Why does this happen?](#why-does-macos-warn-me)
+4. In the Handio window, click **Allow…** on both lines and turn Handio on. Click **Restart** if it appears.
 
-Download this project first: green **Code** button → **Download ZIP**, then open the ZIP.
-
-1. Install Go from https://go.dev/dl/ (open the download and click through).
-2. Open Terminal, type `bash` and a space, drag `Build-Mac.command` into the window, and press Return. If Apple's tools start installing, let them finish and do this step again.
-3. The Handio window opens. Next to "Let the phone control this Mac", click **Allow…** and turn Handio on.
-4. To see the Mac on your phone, click the second **Allow…**, turn Handio on, then click **Restart**.
-5. If macOS asks about incoming connections or the local network, choose Allow.
-
-**On an Android phone**
-1. On the phone, download `Handio.apk` from the [latest release](https://github.com/umerwaqas92/handio-mac-remote/releases/latest) and open it. If Android asks, allow installing from that app.
-2. Open Handio, tap **Scan Mac code**, and point it at the code on the Mac.
+**2. On your Android phone**
+1. [Download the Android app](https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk) on the phone and open it. If Android asks, allow installing from your browser.
+2. Open Handio, tap **Scan Mac code**, and point it at the code on your Mac. Use the same Wi-Fi on both.
 
 After this, just open Handio on both. The phone connects by itself.
 
+Using an iPhone? See the next part.
+
+### Why does macOS warn me?
+Apple checks apps only from developers who pay for a yearly account, and Handio does not have one yet. macOS cannot confirm the app for you, so download Handio only from this page. You can also read all of its code here.
+
 ## iPhone, or away from home
-1. Install Cloudflare's free helper on the Mac: `brew install cloudflared`, or use the download button Handio shows you.
+1. On the Mac, install Cloudflare's free helper. Handio shows a **Download…** button if you need it.
 2. In the Handio window choose **iPhone or remote**.
 3. Choose one:
    - **Quick link:** click **Turn on**. No account needed. The link changes every time.
@@ -74,7 +75,7 @@ Click **Turn off** when you finish. Quitting Handio also turns it off. The Mac m
 | No picture | Allow the screen on the Mac, then choose **Restart Handio** |
 | Can't find the code | Click the hand icon in the Mac's menu bar, then **Open Handio** |
 | The phone says "App not installed" | Uninstall the older Handio first |
-| Permissions ask again after rebuilding | Without an Apple developer certificate, macOS ties them to each build. With one (free in Xcode → Settings → Accounts), they stick |
+| Handio opens but says to move it | Drag it into Applications and open it from there |
 | Handio is on in System Settings but still blocked | Remove it from that list with **−**, then click **Allow…** in Handio again |
 
 ## Questions
@@ -104,13 +105,7 @@ Anyone with the code and access to your Wi-Fi can control your Mac, so keep it p
 To remove your own address for good, delete the `palm-…` tunnel and its DNS record in your Cloudflare dashboard.
 
 ## For developers
-- Handio was first called Palm. App IDs, the saved pairing folder and icon files keep that name so updates and pairing keep working.
-- Web: `web.html` (the page) and `remote.go` (its server and the tunnel). It keeps its own tunnel and does not use your `~/.cloudflared/config.yml`.
-- Mac: `main.go` (network, pairing), `host_darwin.m` (window, input, screenshots). Pairing is stored in `~/Library/Application Support/Palm/pairing.json`.
-- Phone: `android/Main.java`. Run `bash android/build.sh` to rebuild `Handio.apk` (JDK 17 and Android SDK 34 or newer). It signs with a key it creates at `~/.palm-debug.jks`.
-- Android uses ZXing Core 3.5.3 (`android/core.jar`, Apache 2.0, see `android/LICENSE-ZXing.txt`).
-- Mac icon: edit `icon/Palm.icon` in Icon Composer, then in `icon` run `xcrun actool Palm.icon --compile . --app-icon Palm --platform macosx --minimum-deployment-target 14.0 --output-partial-info-plist /dev/null`.
-- `mock_linux.go` is a Linux-only test double with simulated input.
+Want to build or change Handio? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 [MIT](LICENSE). Handio is an independent project and is not affiliated with Apple, Google or Cloudflare. Mac, macOS and iPhone are trademarks of Apple Inc.

@@ -27,26 +27,7 @@ if [ -e "$old" ] && [ ! -e "$app" ]; then mv "$old" "$app"; rm -f "$app/Contents
 # What macOS remembers permissions by.
 identity() { codesign -d -r- "$app" 2>/dev/null | grep designated || true; }
 before=$(identity)
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp icon/Palm.icns icon/Assets.car "$app/Contents/Resources/"
-mv -f "$new/Handio" "$app/Contents/MacOS/Handio"
-cat > "$app/Contents/Info.plist" <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict>
-<key>CFBundleName</key><string>Handio</string>
-<key>CFBundleDisplayName</key><string>Handio</string>
-<key>CFBundleIdentifier</key><string>$id</string>
-<key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleIconFile</key><string>Palm</string>
-<key>CFBundleIconName</key><string>Palm</string>
-<key>CFBundleExecutable</key><string>Handio</string>
-<key>CFBundleShortVersionString</key><string>0.7</string>
-<key>CFBundleVersion</key><string>7</string>
-<key>LSMinimumSystemVersion</key><string>14.0</string>
-<key>LSUIElement</key><true/>
-<key>NSLocalNetworkUsageDescription</key><string>Connect to your paired phone over Wi-Fi.</string>
-</dict></plist>
-PLIST
+./make-app.sh "$app" "$new/Handio"
 # With a developer certificate every build counts as the same app, so permissions stick.
 # Without one, macOS treats each build as new and asks again.
 cert=$(security find-identity -v -p codesigning | awk '/"(Apple Development|Developer ID Application)/{print $2; exit}')

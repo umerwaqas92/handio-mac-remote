@@ -197,6 +197,10 @@ void runUI(const char *data){
  [NSApp setActivationPolicy:NSApplicationActivationPolicyAccessory];NSApp.mainMenu=editMenu();
  Panel *panel=shared=[Panel new];
  NSString *payload=[NSString stringWithUTF8String:data];
+ // Opened from the download, macOS runs a temporary copy that loses its permissions.
+ NSString *here=NSBundle.mainBundle.bundlePath;
+ if([here hasPrefix:@"/Volumes/"]||[here containsString:@"/AppTranslocation/"]||[here containsString:@"/Downloads/"])
+ payload=@"Drag Handio into your Applications folder, then open it from there.\n\nYou can close this one with Quit Handio, under the hand icon in the menu bar.";
  BOOL ready=[payload hasPrefix:@"PALM2|"];
  NSWindow *w=[[NSWindow alloc]initWithContentRect:NSMakeRect(0,0,440,ready?620:200) styleMask:NSWindowStyleMaskTitled|NSWindowStyleMaskClosable backing:NSBackingStoreBuffered defer:NO];
  w.sharingType=NSWindowSharingNone;w.title=@"Handio: Mac Remote & Trackpad";w.releasedWhenClosed=NO;panel.window=w;[w center];

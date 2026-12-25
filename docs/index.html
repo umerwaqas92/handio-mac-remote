@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Handio on an Android phone, showing a Mac screen above a trackpad">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Handio: Mac Remote & Trackpad","alternateName":"Handio","url":"https://umerwaqas92.github.io/handio-mac-remote/","image":"https://umerwaqas92.github.io/handio-mac-remote/share.png","description":"Free, open source Mac remote that turns an Android phone or iPhone into a wireless trackpad, keyboard and live screen.","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 10 or newer, macOS 14 or newer","softwareVersion":"0.7","downloadUrl":"https://github.com/umerwaqas92/handio-mac-remote/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Handio: Mac Remote & Trackpad","alternateName":"Handio","url":"https://umerwaqas92.github.io/handio-mac-remote/","image":"https://umerwaqas92.github.io/handio-mac-remote/share.png","description":"Free, open source Mac remote that turns an Android phone or iPhone into a wireless trackpad, keyboard and live screen.","applicationCategory":"UtilitiesApplication","operatingSystem":"Android 10 or newer, macOS 14 or newer","softwareVersion":"0.8","downloadUrl":"https://github.com/umerwaqas92/handio-mac-remote/releases/latest","license":"https://opensource.org/license/mit","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
 :root{--ink:#0b1f2a;--soft:#47606c;--ground:#e9f5f1;--paper:#fff;--line:#c9dfd8;--teal:#0a7560;--night:#0b151f;--key:#223446;--round:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -89,8 +89,8 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.95rem;display:grid;gap:1
 <div class="hero">
 <h1>Control your Mac from&nbsp;your phone</h1>
 <div class="intro"><p class="lede">Handio turns an Android phone or iPhone into a wireless trackpad, keyboard and live screen for your Mac. Free and open source, with no account.</p>
-<div class="go"><a class="btn" href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk">Download for Android</a><a class="btn plain" href="#setup">Set up your Mac</a></div>
-<p class="small">Needs macOS 14 or newer, and Android 10 or newer. iPhone works in Safari.</p></div>
+<div class="go"><a class="btn" href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.dmg">Download for Mac</a><a class="btn" href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk">Download for Android</a></div>
+<p class="small">You need both: Handio on the Mac, and on your phone. macOS 14 or newer, Android 10 or newer. iPhone works in Safari, with no app to install.</p></div>
 
 <div class="demo">
 <div class="mac" id="mac" aria-hidden="true">
@@ -130,11 +130,10 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.95rem;display:grid;gap:1
 <section class="white" id="setup"><div class="wrap">
 <h2>Set up your Mac and phone</h2>
 <ol>
-<li>Install <a href="https://go.dev/dl/">Go</a> on your Mac. Handio uses it to build the Mac app.</li>
-<li><a href="https://github.com/umerwaqas92/handio-mac-remote/archive/refs/heads/main.zip">Download Handio for Mac</a> and open the ZIP.</li>
-<li>Open Terminal, type <code>bash</code> and a space, drag in <code>Build-Mac.command</code>, and press Return.</li>
-<li>In the Handio window, click <strong>Allow…</strong> for control and for the screen.</li>
-<li>Install the <a href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk">Android app</a> and scan the code on your Mac. For iPhone, choose <strong>iPhone or remote</strong> and scan with the camera.</li>
+<li><a href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.dmg">Download Handio for Mac</a>, open it, and drag Handio onto Applications.</li>
+<li>Open Handio from your Applications folder. The first time, macOS says it could not check the app. Click <strong>Done</strong>, then go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.</li>
+<li>In the Handio window, click <strong>Allow…</strong> on both lines and turn Handio on.</li>
+<li>Install the <a href="https://github.com/umerwaqas92/handio-mac-remote/releases/latest/download/Handio.apk">Android app</a> on your phone and scan the code on your Mac. For iPhone, choose <strong>iPhone or remote</strong> on the Mac and scan with the camera.</li>
 </ol>
 <p class="small" style="margin-top:24px">Stuck? The <a href="https://github.com/umerwaqas92/handio-mac-remote#if-something-is-wrong">full guide</a> lists common problems and fixes.</p>
 </div></section>
@@ -147,6 +146,7 @@ footer{padding:36px 0 56px;color:var(--soft);font-size:.95rem;display:grid;gap:1
 <details><summary>Does it work when I am away from home?</summary><p>Yes, with the same “iPhone or remote” option, on Android too. Your Mac must be awake.</p></details>
 <details><summary>Is Handio free?</summary><p>Yes. It is free and open source under the MIT license, with no ads and no tracking.</p></details>
 <details><summary>Does it work with Windows or Linux?</summary><p>No. Handio controls Macs only.</p></details>
+<details><summary>Why does macOS warn me about Handio?</summary><p>Apple checks apps only from developers who pay for a yearly account, and Handio does not have one yet. macOS cannot confirm the app for you, so download it only from this site or our GitHub page, where all the code is public.</p></details>
 <details><summary>Is it safe?</summary><p>On Wi-Fi the connection is encrypted, and your phone accepts only the Mac you scanned. Anyone with your code can control your Mac, so keep it private. Remote links pass through Cloudflare, which could technically see your screen and typing.</p></details>
 </div>
 <p class="warn"><strong>Handio is new.</strong> It has been tested on few devices. If something breaks, please <a href="https://github.com/umerwaqas92/handio-mac-remote/issues">tell us on GitHub</a>.</p>
